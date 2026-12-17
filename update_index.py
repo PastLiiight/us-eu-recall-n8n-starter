@@ -120,9 +120,9 @@ def render_markdown(records: list[dict]) -> str:
         src = escape_cell(r.get("source_system") or "-", 18)
         brand = escape_cell(r.get("company_or_brand") or "-", 34)
         cat = escape_cell(r.get("product_category") or "-", 18)
-        prod = escape_cell(r.get("product_description") or "", 40)
-        reason = escape_cell(r.get("reason_or_violation") or "", 42)
-        summary = escape_cell(f"{prod} — {reason}" if reason != "-" else prod, 68)
+        prod_raw = " ".join(str(r.get("product_description") or "").split())[:40].rstrip()
+        reason_raw = " ".join(str(r.get("reason_or_violation") or "").split())[:42].rstrip()
+        summary = escape_cell(f"{prod_raw} — {reason_raw}" if reason_raw else prod_raw, 68)
         issued = escape_cell(str(r.get("issue_date_utc") or "")[:10], 12)
         sha = str(r.get("snapshot_sha256") or "")[:12] or "-"
         alert_id = escape_cell(r.get("alert_id") or "view", 22)
