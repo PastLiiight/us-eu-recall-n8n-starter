@@ -1,0 +1,210 @@
+{
+  "name": "Past Light — US FDA & EU Safety Gate Daily Recall Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "pl-recall-schedule",
+      "name": "Daily Compliance Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/zhengheee~us-eu-product-recall-warning-unified/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sources\": [\n    \"OPENFDA_FOOD\",\n    \"OPENFDA_DRUG\",\n    \"OPENFDA_DEVICE\",\n    \"FDA_WARNING_LETTER\",\n    \"EU_SAFETY_GATE\"\n  ],\n  \"keywords\": \"\",\n  \"classification\": \"\",\n  \"maxItems\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "pl-recall-apify",
+      "name": "Run Apify US FDA & EU Recall Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "severity-class-i",
+              "leftValue": "={{ String($json.severity_class || '') }}",
+              "rightValue": "Class I",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "severity-serious-risk",
+              "leftValue": "={{ String($json.severity_class || '') }}",
+              "rightValue": "Serious risk",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "severity-warning-letter",
+              "leftValue": "={{ String($json.severity_class || '') }}",
+              "rightValue": "Warning Letter",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "pl-recall-if",
+      "name": "Class I, Serious Risk, or Warning Letter?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const a = $json;\nconst sev = String(a.severity_class || 'Alert');\nconst tag = sev.toLowerCase() === 'warning letter' ? '[FDA WARNING LETTER]' : '[HIGH-RISK RECALL]';\nconst lines = [\n  `${tag} [${a.source_system || 'REG'}/${a.country || '--'}] ${a.company_or_brand || 'Unknown'} (${sev})`,\n  `Alert ID: ${a.alert_id || ''}`,\n  `Category: ${a.product_category || 'n/a'}`,\n  `Product: ${String(a.product_description || '').slice(0, 240)}`,\n  `Reason / Violation: ${String(a.reason_or_violation || '').slice(0, 300)}`,\n  `Issued (UTC): ${a.issue_date_utc || ''}`,\n  `SHA-256: ${a.snapshot_sha256 || ''}`,\n  `Official URL: ${a.source_url || ''}`\n];\nreturn {\n  json: {\n    alert_id: a.alert_id,\n    source_system: a.source_system,\n    issue_date_utc: a.issue_date_utc,\n    company_or_brand: a.company_or_brand,\n    product_category: a.product_category,\n    product_description: a.product_description,\n    severity_class: a.severity_class,\n    reason_or_violation: a.reason_or_violation,\n    country: a.country,\n    source_url: a.source_url,\n    snapshot_sha256: a.snapshot_sha256,\n    alert_text: lines.join('\\n')\n  }\n};"
+      },
+      "id": "pl-recall-format",
+      "name": "Format Compliance Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.alert_text, alert_id: $json.alert_id, source_system: $json.source_system, issue_date_utc: $json.issue_date_utc, company_or_brand: $json.company_or_brand, product_category: $json.product_category, product_description: $json.product_description, severity_class: $json.severity_class, reason_or_violation: $json.reason_or_violation, country: $json.country, source_url: $json.source_url, snapshot_sha256: $json.snapshot_sha256 }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "pl-recall-webhook",
+      "name": "Push Slack / Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Compliance Check": {
+      "main": [
+        [
+          {
+            "node": "Run Apify US FDA & EU Recall Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify US FDA & EU Recall Monitor": {
+      "main": [
+        [
+          {
+            "node": "Class I, Serious Risk, or Warning Letter?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Class I, Serious Risk, or Warning Letter?": {
+      "main": [
+        [
+          {
+            "node": "Format Compliance Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Compliance Alert": {
+      "main": [
+        [
+          {
+            "node": "Push Slack / Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

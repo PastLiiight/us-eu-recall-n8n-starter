@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile fetch_recalls.py
+        run: python -m py_compile fetch_recalls.py
+      - name: Check CLI help
+        run: python fetch_recalls.py --help
+      - name: Validate n8n workflow JSON
+        run: |
+          python - <<'PY'
+          import json
+          with open("n8n-recall-alert.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          nodes = data.get("nodes")
+          assert isinstance(nodes, list) and len(nodes) == 5
+          assert isinstance(data.get("connections"), dict) and len(data["connections"]) == 4
+          urls = [n.get("parameters", {}).get("url", "") for n in nodes]
+          assert any("zhengheee~us-eu-product-recall-warning-unified/run-sync-get-dataset-items" in u for u in urls)
+          PY
+      - name: Verify CLI module and flags
+        run: |
+          python - <<'PY'
+          import importlib
+          import subprocess
+          import sys
+
+          mod = importlib.import_module("fetch_recalls")
+          assert callable(getattr(mod, "main", None))
+          proc = subprocess.run([sys.executable, "fetch_recalls.py", "--help"], capture_output=True, text=True)
+          assert proc.returncode == 0
+          for flag in ("--days", "--keyword", "--limit", "--json"):
+              assert flag in proc.stdout
+          PY
