@@ -1,11 +1,13 @@
 # us-eu-recall-n8n-starter
 
 [![CI](https://github.com/PastLiiight/us-eu-recall-n8n-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/us-eu-recall-n8n-starter/actions/workflows/ci.yml)
+[![Daily Recall Snapshot](https://github.com/PastLiiight/us-eu-recall-n8n-starter/actions/workflows/daily-snapshot.yml/badge.svg)](https://github.com/PastLiiight/us-eu-recall-n8n-starter/actions/workflows/daily-snapshot.yml)
 
 Zero-dependency **US openFDA Recall CLI (Food, Drug & Medical Device)** + **EU Safety Gate Weekly XML Monitor** plus a drop-in **n8n product safety & FDA Warning Letters alert workflow** for QA managers, supply-chain teams, e-commerce sellers, and regulatory compliance engineers.
 
 Query official US FDA (`api.fda.gov`) and European Commission Safety Gate (`ec.europa.eu/safety-gate-alerts`) public feeds directly with no API keys, no proxies, and no `pip` installs.
 
+- **Browse today's live 15-alert US FDA & EU Safety Gate recall index:** [LIVE-RECALLS.md](./LIVE-RECALLS.md) *(auto-refreshed daily via GitHub Actions)*
 - **Run the production 5-source Actor (adds US FDA Warning Letters) on Apify Store:** [US FDA & EU Safety Gate Recall & Warning Letters Monitor](https://apify.com/zhengheee/us-eu-product-recall-warning-unified)
 - **Need managed $299/mo custom ingredient, SKU & category compliance red-alert monitoring?** [Request a dedicated watchlist at pastlight.dev](https://pastlight.dev/)
 
