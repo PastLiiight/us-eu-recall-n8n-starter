@@ -3,7 +3,7 @@
 Auto-updated daily snapshot of official U.S. **openFDA** (Food, Drug & Medical Device Enforcement Reports) and European Commission **Safety Gate** product safety recalls.
 
 - **Featured Recalls:** `15` (`US openFDA`: `10`, `EU Safety Gate`: `5`, `Class I / Serious Risk`: `7`)
-- **Latest Official Issue Date (UTC):** `2026-12-16T00:00:00Z`
+- **Latest Official Issue Date (UTC):** `2026-12-22T00:00:00Z`
 - **Hosted 5-Source Apify Actor (Adds FDA Warning Letters, Zero Proxy Cost):** [apify.com/zhengheee/us-eu-product-recall-warning-unified](https://apify.com/zhengheee/us-eu-product-recall-warning-unified)
 - **Private Custom SKU, Ingredient & Supplier Compliance Watchlists:** [pastlight.dev](https://pastlight.dev/)
 
@@ -13,7 +13,7 @@ Auto-updated daily snapshot of official U.S. **openFDA** (Food, Drug & Medical D
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Class I** | `OPENFDA_FOOD` | FRESHPOINT CENTRAL FLORIDA, INC. | Food | Item # 010852, 1/40 CT Created Fresh, Bu — Breakfast Sandwiches wer… | `2026-12-16` | `844943200dcb` | [H-0272-2027](https://www.accessdata.fda.gov/scripts/ires/?Event=100424) |
 | **Class I** | `OPENFDA_FOOD` | FRESHPOINT CENTRAL FLORIDA, INC. | Food | Item # 010851, 1/40 CT Created Fresh, Bu — Breakfast Sandwiches wer… | `2026-12-16` | `f1c31b2795d3` | [H-0273-2027](https://www.accessdata.fda.gov/scripts/ires/?Event=100424) |
-| **Serious risk** | `EU_SAFETY_GATE` | Ligier | Motor vehicles | Quadricycle \| Myli, JS50, JS60 \| Model: — [Injuries] The bolts se… | `2026-12-16` | `a0e03ae49c8f` | [SR/03681/26](https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119670) |
+| **Serious risk** | `EU_SAFETY_GATE` | Ligier | Motor vehicles | Quadricycle \| Myli, JS50, JS60 \| Model: — [Injuries] The bolts se… | `2026-12-22` | `e79bd22ddb8f` | [SR/03681/26](https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119670) |
 | Class II | `OPENFDA_DRUG` | Granules Pharmaceuticals Inc. | Drugs | Prazosin Hydrochloride Capsules, USP, 2 — CGMP Deviations; presence… | `2026-12-16` | `120b43a8f580` | [D-0202-2027](https://www.accessdata.fda.gov/scripts/ires/?Event=100417) |
 | Class II | `OPENFDA_DRUG` | EPM Packaging, Inc. | Drugs | Cefdinir, 300 mg capsules, 20 count, Rx — CGMP Deviations | `2026-12-16` | `1a35113ab0be` | [D-0207-2027](https://www.accessdata.fda.gov/scripts/ires/?Event=100335) |
 | **Serious risk** | `EU_SAFETY_GATE` | Unknown | Decorative articl… | Decorative bun \| Magnetic Bun \| Model: P — [Choking] Due to its a… | `2026-12-16` | `3a9dfc42122a` | [SR/03809/26](https://ec.europa.eu/safety-gate-alerts/screen/webReport/alertDetail/10119555) |
